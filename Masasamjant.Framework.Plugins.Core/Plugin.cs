@@ -7,6 +7,7 @@
     public class Plugin : IPlugin, IDisposable
     {
         private long disposed = 0L;
+        private long configured = 0L;
 
         /// <summary>
         /// Gets the plugin name. Default name is "Plugin". 
@@ -27,11 +28,26 @@
         }
 
         /// <summary>
+        /// Gets the plugin configuration. 
+        /// This is only set when <see cref="Configure(IPluginConfiguration)"/> method is called.
+        /// </summary>
+        public IPluginConfiguration? Configuration { get; private set; }
+
+        /// <summary>
         /// Gets if plugin is disposed.
         /// </summary>
         protected bool IsDisposed
         {
             get { return Interlocked.Read(ref disposed) != 0L; }
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the instance has been configured.
+        /// </summary>
+        /// <remarks>The value is read atomically to support concurrent access.</remarks>
+        protected bool IsConfigured
+        {
+            get { return Interlocked.Read(ref configured) != 0L; }
         }
 
         /// <summary>
@@ -41,6 +57,21 @@
         {
             Dispose(true);
             GC.SuppressFinalize(this);
+        }
+
+        /// <summary>
+        /// Provides way to configure plugin instance before it is executed. 
+        /// Default implementation saved <paramref name="configuration"/> to <see cref="Configuration"/> property.
+        /// To ensure only one configuration is set, if override then derive class must call base implementation.
+        /// </summary>
+        /// <param name="configuration">The plugin configuration or <c>null</c>.</param>
+        /// <exception cref="InvalidOperationException">If exception occurs that plugin cannot handle or report in execution.</exception>
+        public virtual void Configure(IPluginConfiguration? configuration)
+        {
+            if (Interlocked.CompareExchange(ref configured, 1L, 0L) == 0L)
+            {
+                Configuration = configuration;
+            }
         }
 
         /// <summary>
@@ -58,6 +89,9 @@
 
             if (request == null)
                 return new PluginResponse(new ArgumentNullException(nameof(request)));
+
+            if (!IsConfigured)
+                return new PluginResponse(new InvalidOperationException("Plugin is not configured. Call Configure method before Execute method."));
 
             return new PluginResponse(PluginResult.Ignored, null);
         }

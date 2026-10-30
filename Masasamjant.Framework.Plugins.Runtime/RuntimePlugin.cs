@@ -51,6 +51,21 @@
         }
 
         /// <summary>
+        /// Provides way to configure plugin instance before it is executed.
+        /// </summary>
+        /// <param name="configuration">The plugin configuration.</param>
+        /// <exception cref="InvalidOperationException">If exception occurs that plugin cannot handle or report in execution.</exception>
+        public void Configure(IPluginConfiguration configuration)
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            
+            if (plugin == null)
+                throw new InvalidOperationException("Plugin is not initialized.");
+            
+            plugin.Configure(configuration);
+        }
+
+        /// <summary>
         /// Executes plugin with specified request.
         /// </summary>
         /// <param name="request">The plugin request.</param>

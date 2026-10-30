@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Masasamjant.Framework.Plugins.Abstractions\Masasamjant.Framework.Plugins.Abstractions.csproj" />
+    <ProjectReference Include="..\Masasamjant.Framework\Masasamjant.Framework.csproj" />
   </ItemGroup>
   
   <ItemGroup>
