@@ -10,10 +10,11 @@
 
   <ItemGroup>
     <PackageReference Include="MSTest" Version="4.5.2" />
+    <PackageReference Include="NSubstitute" Version="6.2.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Masasamjant.Framework.Plugins.Abstractions\Masasamjant.Framework.Plugins.Abstractions.csproj"/>
+    <ProjectReference Include="..\Masasamjant.Framework.Plugins.Abstractions\Masasamjant.Framework.Plugins.Abstractions.csproj" />
     <ProjectReference Include="..\Masasamjant.Framework.Plugins.Runtime\Masasamjant.Framework.Plugins.Runtime.csproj" />
   </ItemGroup>
 

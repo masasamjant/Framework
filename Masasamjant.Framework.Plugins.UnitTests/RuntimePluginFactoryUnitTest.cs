@@ -12,6 +12,11 @@ namespace Masasamjant.Plugins
             var plugin = RuntimePluginFactory.CreatePlugin(info);
             Assert.IsNotNull(plugin);
             Assert.IsInstanceOfType(plugin, typeof(IRuntimePlugin));
+
+            info = PluginHelper.GetAssemblyPlugins(PluginAssemblyPath).First();
+            plugin = RuntimePluginFactory.CreatePlugin(info);
+            Assert.IsNotNull(plugin);
+            Assert.IsInstanceOfType(plugin, typeof(IRuntimePlugin));
         }
     }
 }
