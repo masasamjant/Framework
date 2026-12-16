@@ -6,6 +6,18 @@
     <Nullable>enable</Nullable>
     <AssemblyName>Masasamjant.Framework.Plugins.Core</AssemblyName>
     <RootNamespace>Masasamjant.Plugins</RootNamespace>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <Title>Plugin Development Framework</Title>
+    <Company></Company>
+    <Description>Provides plugin core implementations.</Description>
+    <Copyright>2026 - Matti Jantti</Copyright>
+    <IncludeSymbols>True</IncludeSymbols>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageProjectUrl>https://github.com/masasamjant/Framework</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/masasamjant/Framework</RepositoryUrl>
+    <Version>1.0.0</Version>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>    
   </PropertyGroup>
 
   <ItemGroup>
@@ -14,5 +26,16 @@
       <ExcludeAssets>runtime</ExcludeAssets>
     </ProjectReference>
   </ItemGroup>
-
+  
+  <ItemGroup>
+    <None Update="LICENSE.txt">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Update="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+  </ItemGroup>
+  
 </Project>
