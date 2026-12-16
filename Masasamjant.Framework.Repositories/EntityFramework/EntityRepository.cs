@@ -9,7 +9,7 @@ namespace Masasamjant.Repositories.EntityFramework
     /// <typeparam name="TEntity">The type of the entity.</typeparam>
     /// <typeparam name="TIdentifier">The type of the entity identifier.</typeparam>
     public abstract class EntityRepository<TContext, TEntity, TIdentifier> : Repository<TEntity, TIdentifier>
-        where TContext : EntityContext
+        where TContext : IEntityContext
         where TEntity : class
         where TIdentifier : IEquatable<TIdentifier>
     {
@@ -39,7 +39,7 @@ namespace Masasamjant.Repositories.EntityFramework
             if (cancellationToken.IsCancellationRequested)
                 throw new OperationCanceledException(cancellationToken);
 
-            return await Context.FindAsync<TEntity>(identifier);
+            return await Context.FindAsync<TEntity, TIdentifier>(identifier);
         }
 
         /// <summary>

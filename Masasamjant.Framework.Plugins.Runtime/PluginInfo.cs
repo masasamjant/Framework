@@ -5,7 +5,7 @@ namespace Masasamjant.Plugins.Runtime
     /// <summary>
     /// Provides information about plugin located in assembly stored in file system.
     /// </summary>
-    public sealed class PluginInfo
+    public sealed class PluginInfo :IEquatable<PluginInfo>
     {
         /// <summary>
         /// Initializes new instance of the <see cref="PluginInfo"/> class.
@@ -55,6 +55,39 @@ namespace Masasamjant.Plugins.Runtime
             {
                 throw new InvalidOperationException($"Failed to get assembly name for '{AssemblyFilePath}'.", ex);
             }
+        }
+
+        /// <summary>
+        /// Check if specified <see cref="PluginInfo"/> is equal to this instance.
+        /// </summary>
+        /// <param name="other">The other <see cref="PluginInfo"/> to compare.</param>
+        /// <returns><c>true</c> if the specified <see cref="PluginInfo"/> is equal to this instance; otherwise, <c>false</c>.</returns>
+        public bool Equals(PluginInfo? other)
+        {
+            if (other is null)
+                return false;
+
+            return string.Equals(AssemblyFilePath, other.AssemblyFilePath, StringComparison.OrdinalIgnoreCase) &&
+                   string.Equals(PluginTypeName, other.PluginTypeName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Check if object instance is <see cref="PluginInfo"/> and equal to this instance.
+        /// </summary>
+        /// <param name="obj">The object to compare.</param>
+        /// <returns><c>true</c> if the object is a <see cref="PluginInfo"/> and equal to this instance; otherwise, <c>false</c>.</returns>
+        public override bool Equals(object? obj)
+        {
+            return Equals(obj as PluginInfo);
+        }
+
+        /// <summary>
+        /// Gets hash code.
+        /// </summary>
+        /// <returns>A hash code.</returns>
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(AssemblyFilePath.ToLowerInvariant(), PluginTypeName.ToLowerInvariant());
         }
     }
 }

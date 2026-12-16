@@ -1,4 +1,6 @@
-﻿namespace Masasamjant.Collections
+﻿using System.Collections.Concurrent;
+
+namespace Masasamjant.Collections
 {
     /// <summary>
     /// Provides helper and extension methods to <see cref="Stack{T}"/>.
@@ -16,6 +18,36 @@
             ArgumentNullException.ThrowIfNull(stack);
             ArgumentNullException.ThrowIfNull(action);
 
+            while (stack.TryPop(out var item))
+                action(item);
+        }
+
+        /// <summary>
+        /// Execute specified <see cref="Action{T}"/> to each item popped from specified <see cref="ConcurrentStack{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the item.</typeparam>
+        /// <param name="stack">The <see cref="ConcurrentStack{T}"/> to get item.</param>
+        /// <param name="action">The <see cref="Action{T}"/> to execute with item.</param>
+        public static void ForEachPop<T>(this ConcurrentStack<T> stack, Action<T> action)
+        {
+            ArgumentNullException.ThrowIfNull(stack);
+            ArgumentNullException.ThrowIfNull(action);
+            
+            while (stack.TryPop(out var item))
+                action(item);
+        }
+
+        /// <summary>
+        /// Execute specified <see cref="Action{T}"/> to each item popped from specified <see cref="IOnlyPop{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the item.</typeparam>
+        /// <param name="stack">The <see cref="IOnlyPop{T}"/> to get item.</param>
+        /// <param name="action">The <see cref="Action{T}"/> to execute with item.</param>
+        public static void ForEachPop<T>(this IOnlyPop<T> stack, Action<T> action)
+        {
+            ArgumentNullException.ThrowIfNull(stack);
+            ArgumentNullException.ThrowIfNull(action);
+            
             while (stack.TryPop(out var item))
                 action(item);
         }
@@ -409,6 +441,7 @@
                 else
                     keepItems.Add(item);
             }
+
             if (keepItems.Count > 0)
             {
                 keepItems.Reverse();
@@ -529,11 +562,34 @@
             if (items.Count == 0)
                 return stack;
 
-            if (items.Keys.Any(k => k < 1))
-                throw new ArgumentException("Item positions, a key in dictionary, must be greater than or equal to 1.", nameof(items));
+            var pushStack = stack.AsOnlyPush();
 
-            foreach (var key in items.Keys.OrderByDescending(k => k))
-                stack.Push(items[key]);
+            PushInsert(pushStack, items);
+
+            return stack;
+        }
+
+        /// <summary>
+        /// Create a concurrent stack with specified items. Items and their positions are specified in <paramref name="pushItems"/>.
+        /// The key of <paramref name="pushItems"/> is the position of the item in the stack, where smallest key is the top of the stack.
+        /// </summary>
+        /// <typeparam name="T">The type of the items in the stack.</typeparam>
+        /// <param name="items">The items to create the stack with.</param>
+        /// <returns>A concurrent stack containing the specified items.</returns>
+        /// <exception cref="ArgumentNullException">If <paramref name="items"/> is <c>null</c>.</exception>
+        /// <exception cref="ArgumentException">If any key in the <paramref name="items"/> dictionary is less than 1.</exception>
+        public static ConcurrentStack<T> CreateConcurrent<T>(IDictionary<int, T> items)
+        {
+            ArgumentNullException.ThrowIfNull(items);
+
+            var stack = new ConcurrentStack<T>();
+
+            if (items.Count == 0)
+                return stack;
+
+            var pushStack = stack.AsOnlyPush();
+
+            PushInsert(pushStack, items);
 
             return stack;
         }
@@ -674,6 +730,58 @@
             }
         }
 
+        /// <summary>
+        /// Creates <see cref="IOnlyPush{T}"/> wrapper for the given <see cref="Stack{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the items in the stack.</typeparam>
+        /// <param name="stack">The stack to wrap.</param>
+        /// <returns>An <see cref="IOnlyPush{T}"/> wrapper for the stack.</returns>
+        /// <exception cref="ArgumentNullException">If <paramref name="stack"/> is <c>null</c>.</exception>
+        public static IOnlyPush<T> AsOnlyPush<T>(this Stack<T> stack)
+        {
+            ArgumentNullException.ThrowIfNull(stack);
+            return new OnlyPush<T>(stack);
+        }
+
+        /// <summary>
+        /// Creates <see cref="IOnlyPush{T}"/> wrapper for the given <see cref="ConcurrentStack{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the items in the stack.</typeparam>
+        /// <param name="stack">The stack to wrap.</param>
+        /// <returns>An <see cref="IOnlyPush{T}"/> wrapper for the stack.</returns>
+        /// <exception cref="ArgumentNullException">If <paramref name="stack"/> is <c>null</c>.</exception>
+        public static IOnlyPush<T> AsOnlyPush<T>(this ConcurrentStack<T> stack)
+        {
+            ArgumentNullException.ThrowIfNull(stack);
+            return new ConcurrentOnlyPush<T>(stack);
+        }
+
+        /// <summary>
+        /// Creates <see cref="IOnlyPop{T}"/> wrapper for the given <see cref="Stack{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the items in the stack.</typeparam>
+        /// <param name="stack">The stack to wrap.</param>
+        /// <returns>An <see cref="IOnlyPop{T}"/> wrapper for the stack.</returns>
+        /// <exception cref="ArgumentNullException">If <paramref name="stack"/> is <c>null</c>.</exception>
+        public static IOnlyPop<T> AsOnlyPop<T>(this Stack<T> stack)
+        {
+            ArgumentNullException.ThrowIfNull(stack);
+            return new OnlyPop<T>(stack);
+        }
+        
+        /// <summary>
+        /// Creates <see cref="IOnlyPop{T}"/> wrapper for the given <see cref="ConcurrentStack{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the items in the stack.</typeparam>
+        /// <param name="stack">The stack to wrap.</param>
+        /// <returns>An <see cref="IOnlyPop{T}"/> wrapper for the stack.</returns>
+        /// <exception cref="ArgumentNullException">If <paramref name="stack"/> is <c>null</c>.</exception> 
+        public static IOnlyPop<T> AsOnlyPop<T>(this ConcurrentStack<T> stack)
+        {
+            ArgumentNullException.ThrowIfNull(stack);
+            return new ConcurrentOnlyPop<T>(stack);
+        }
+
         private static void ReadPositions<T>(Stack<T> stack, Dictionary<int, T> result)
         {
             int position = 0;
@@ -702,6 +810,15 @@
                     }
                 }
             }
+        }
+
+        private static void PushInsert<T>(IOnlyPush<T> stack, IDictionary<int, T> items)
+        {
+            if (items.Keys.Any(k => k < 1))
+                throw new ArgumentException("Item positions, a key in dictionary, must be greater than or equal to 1.", nameof(items));
+
+            foreach (var key in items.Keys.OrderByDescending(k => k))
+                stack.Push(items[key]);
         }
 
         private static void PushInsert<T>(Stack<T> stack, IDictionary<int, T> pushItems)

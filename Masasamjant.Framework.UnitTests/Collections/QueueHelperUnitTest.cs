@@ -1,4 +1,6 @@
-﻿namespace Masasamjant.Collections
+﻿using System.Collections.Concurrent;
+
+namespace Masasamjant.Collections
 {
     [TestClass]
     public class QueueHelperUnitTest : UnitTest
@@ -10,6 +12,19 @@
             var items = new List<int>();
             var action = new Action<int>(items.Add);
             QueueHelper.ForEachDequeue(q, action);
+            Assert.IsTrue(q.Count == 0);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, items);
+
+            var cs = new ConcurrentQueue<int>([1, 2, 3]);
+            items.Clear();
+            QueueHelper.ForEachDequeue(cs, action);
+            Assert.IsTrue(cs.Count == 0);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, items);
+
+            q = new Queue<int>([1, 2, 3]);
+            items.Clear();
+            var op = new OnlyDequeue<int>(q);
+            QueueHelper.ForEachDequeue(op, action);
             Assert.IsTrue(q.Count == 0);
             CollectionAssert.AreEqual(new[] { 1, 2, 3 }, items);
         }

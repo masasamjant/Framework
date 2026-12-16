@@ -558,5 +558,66 @@ namespace Masasamjant.Collections
 
             Assert.IsTrue(destination.Count == 0);
         }
+
+        [TestMethod]
+        public void Test_Extract()
+        {
+            var source = new Dictionary<int, int>()
+            {
+                {1, 1},
+                {2, 2},
+                {3, 3}
+            };
+
+            var destination = new Dictionary<int, int>();
+            var extractPredicate = new Func<int, bool>(key => key == 1 || key == 3);
+
+            Assert.ThrowsException<ArgumentNullException>(() => DictionaryHelper.Extract(source, destination, (Func<int, bool>)null!, DuplicateBehavior.Ignore));
+            Assert.ThrowsException<ArgumentNullException>(() => DictionaryHelper.Extract(source, null!, extractPredicate, DuplicateBehavior.Ignore));
+            Assert.ThrowsException<ArgumentNullException>(() => DictionaryHelper.Extract(null!, destination, extractPredicate, DuplicateBehavior.Ignore));
+            Assert.ThrowsException<ArgumentException>(() => DictionaryHelper.Extract(source, destination, extractPredicate, (DuplicateBehavior)999));
+            Assert.ThrowsException<NotSupportedException>(() => DictionaryHelper.Extract(source, destination, extractPredicate, DuplicateBehavior.Insert));
+            Assert.ThrowsException<ArgumentException>(() => DictionaryHelper.Extract(source, source, extractPredicate, DuplicateBehavior.Ignore));
+            var readOnlySource = source.AsReadOnly();
+            Assert.ThrowsException<ArgumentException>(() => DictionaryHelper.Extract(readOnlySource, destination, extractPredicate, DuplicateBehavior.Ignore));
+            var readOnlyDestination = destination.AsReadOnly();
+            Assert.ThrowsException<ArgumentException>(() => DictionaryHelper.Extract(source, readOnlyDestination, extractPredicate, DuplicateBehavior.Ignore));
+
+            DictionaryHelper.Extract(source, destination, extractPredicate);
+            Assert.AreEqual(1, source.Count);
+            Assert.IsTrue(source.ContainsKey(2));
+            Assert.AreEqual(2, destination.Count);
+            Assert.IsTrue(destination.ContainsKey(1));
+            Assert.IsTrue(destination.ContainsKey(3));
+
+            source = new Dictionary<int, int>()
+            {
+                {1, 1},
+                {2, 2},
+                {3, 3}
+            };
+
+            destination.Clear();
+            destination.Add(1, 4);
+            DictionaryHelper.Extract(source, destination, extractPredicate);
+            Assert.AreEqual(1, source.Count);
+            Assert.IsTrue(source.ContainsKey(2));
+            Assert.AreEqual(2, destination.Count);
+            Assert.IsTrue(destination.ContainsKey(1));
+            Assert.IsTrue(destination.ContainsKey(3));
+            Assert.AreEqual(4, destination[1]);
+        }
+
+        [TestMethod]
+        public void Test_ToDictionary_From_Enumerable_With_Duplicate_Behavior()
+        {
+            var source = new List<int>() { 1, 2, 3, 4, 4 };
+            var expected = new Dictionary<int, int>() { { 1, 1 }, { 2, 2 }, { 3, 3 }, { 4, 4 } };
+            var actual = DictionaryHelper.ToDictionary(source, k => k, v => v, DuplicateBehavior.Ignore);
+            CollectionAssert.AreEqual(expected.ToArray(), actual.ToArray());
+            actual = DictionaryHelper.ToDictionary(Array.Empty<int>(), k => k, v => v, DuplicateBehavior.Ignore);
+            Assert.IsTrue(actual.Count == 0);
+            Assert.ThrowsException<DuplicateKeyException<int>>(() => DictionaryHelper.ToDictionary(source, k => k, v => v, DuplicateBehavior.Error));
+        }
     }
 }

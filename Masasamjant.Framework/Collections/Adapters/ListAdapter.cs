@@ -10,6 +10,7 @@
         /// Initializes new instance of the <see cref="ListAdapter{T}"/> class.
         /// </summary>
         /// <param name="source">The source list.</param>
+        /// <exception cref="ArgumentNullException">If <paramref name="source"/> is <c>null</c>.</exception>
         protected ListAdapter(IList<T> source)
             : base(source)
         { }

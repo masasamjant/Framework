@@ -115,14 +115,18 @@ namespace Masasamjant.Xml
             // If transaction is uncommitted when disposed, then rollback changes.
             if (State == TransactionState.Uncommitted)
             {
-                var documentLock = XmlDocumentTransactionManager.GetOrCreateLock(Document);
+                var doc = Document;
 
-                lock (documentLock)
+                if (doc is not null)
                 {
-                    if (documentLock.IsLockOwner(this))
+                    var documentLock = XmlDocumentTransactionManager.GetOrCreateLock(doc);
+                    lock (documentLock)
                     {
-                        RestoreXml(Document);
-                        State = TransactionState.RolledBack;
+                        if (documentLock.IsLockOwner(this))
+                        {
+                            RestoreXml(doc);
+                            State = TransactionState.RolledBack;
+                        }
                     }
                 }
             }

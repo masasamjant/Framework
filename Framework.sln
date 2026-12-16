@@ -45,6 +45,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Masasamjant.Framework.Plugi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Masasamjant.Framework.Plugins.Core", "Masasamjant.Framework.Plugins.Core\Masasamjant.Framework.Plugins.Core.csproj", "{92DE3CC2-C433-4988-BCEC-81E4B9E349F8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Masasamjant.Framework.Barcodes.Abstractions", "Masasamjant.Framework.Barcodes.Abstractions\Masasamjant.Framework.Barcodes.Abstractions.csproj", "{B6DFF2A9-2FAD-4415-8E74-86D6D30293F0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Masasamjant.Framework.Barcodes.Generators", "Masasamjant.Framework.Barcodes.Generators\Masasamjant.Framework.Barcodes.Generators.csproj", "{5A9FB0C9-4A83-4C4D-9620-150D0D06B8A0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Masasamjant.Framework.Barcodes.Renderers", "Masasamjant.Framework.Barcodes.Renderers\Masasamjant.Framework.Barcodes.Renderers.csproj", "{444998F5-25CA-4DFA-886A-93F5D6467066}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -123,6 +129,18 @@ Global
 		{92DE3CC2-C433-4988-BCEC-81E4B9E349F8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{92DE3CC2-C433-4988-BCEC-81E4B9E349F8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{92DE3CC2-C433-4988-BCEC-81E4B9E349F8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B6DFF2A9-2FAD-4415-8E74-86D6D30293F0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B6DFF2A9-2FAD-4415-8E74-86D6D30293F0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B6DFF2A9-2FAD-4415-8E74-86D6D30293F0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B6DFF2A9-2FAD-4415-8E74-86D6D30293F0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5A9FB0C9-4A83-4C4D-9620-150D0D06B8A0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5A9FB0C9-4A83-4C4D-9620-150D0D06B8A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5A9FB0C9-4A83-4C4D-9620-150D0D06B8A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5A9FB0C9-4A83-4C4D-9620-150D0D06B8A0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{444998F5-25CA-4DFA-886A-93F5D6467066}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{444998F5-25CA-4DFA-886A-93F5D6467066}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{444998F5-25CA-4DFA-886A-93F5D6467066}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{444998F5-25CA-4DFA-886A-93F5D6467066}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -147,6 +165,9 @@ Global
 		{54413036-D965-46C2-95E8-A1BBF87A0CF5} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{B9FCD8FE-25C0-4A77-9ECC-FB21C14BFC3C} = {B6357D9B-1DE8-481D-A6BC-67DC406B37B0}
 		{92DE3CC2-C433-4988-BCEC-81E4B9E349F8} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{B6DFF2A9-2FAD-4415-8E74-86D6D30293F0} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{5A9FB0C9-4A83-4C4D-9620-150D0D06B8A0} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{444998F5-25CA-4DFA-886A-93F5D6467066} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {599C52B5-160A-4AF9-9951-040D3F362F9E}

@@ -1,4 +1,6 @@
-﻿namespace Masasamjant.Collections
+﻿using System.Collections.Concurrent;
+
+namespace Masasamjant.Collections
 {
     /// <summary>
     /// Provides helper and extension methods to <see cref="Queue{T}"/>.
@@ -16,6 +18,36 @@
             ArgumentNullException.ThrowIfNull(queue);
             ArgumentNullException.ThrowIfNull(action);
 
+            while (queue.TryDequeue(out var item))
+                action(item);
+        }
+
+        /// <summary>
+        /// Execute specified <see cref="Action{T}"/> action to each dequeued item of specified <see cref="ConcurrentQueue{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the item.</typeparam>
+        /// <param name="queue">The <see cref="ConcurrentQueue{T}"/> to get item.</param>
+        /// <param name="action">The <see cref="Action{T}"/> to execute for item.</param>
+        public static void ForEachDequeue<T>(this ConcurrentQueue<T> queue, Action<T> action)
+        {
+            ArgumentNullException.ThrowIfNull(queue);
+            ArgumentNullException.ThrowIfNull(action);
+            
+            while (queue.TryDequeue(out var item))
+                action(item);
+        }
+        
+        /// <summary>
+        /// Execute specified <see cref="Action{T}"/> action to each dequeued item of specified <see cref="IOnlyDequeue{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the item.</typeparam>
+        /// <param name="queue">The <see cref="IOnlyDequeue{T}"/> to get item.</param>
+        /// <param name="action">The <see cref="Action{T}"/> to execute for item.</param>
+        public static void ForEachDequeue<T>(this IOnlyDequeue<T> queue, Action<T> action)
+        {
+            ArgumentNullException.ThrowIfNull(queue);
+            ArgumentNullException.ThrowIfNull(action);
+            
             while (queue.TryDequeue(out var item))
                 action(item);
         }
@@ -637,6 +669,58 @@
                 for (int x = 0; x < remaining; x++)
                     queue.Enqueue(queue.Dequeue());
             }
+        }
+
+        /// <summary>
+        /// Creates <see cref="IOnlyDequeue{T}"/> wrapper for the given <see cref="Queue{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the items in the queue.</typeparam>
+        /// <param name="queue">The queue to wrap.</param>
+        /// <returns>An <see cref="IOnlyDequeue{T}"/> wrapper for the queue.</returns>
+        /// <exception cref="ArgumentNullException">If <paramref name="queue"/> is <c>null</c>.</exception>
+        public static IOnlyDequeue<T> AsOnlyDequeue<T>(this Queue<T> queue)
+        {
+            ArgumentNullException.ThrowIfNull(queue);
+            return new OnlyDequeue<T>(queue);
+        }
+
+        /// <summary>
+        /// Creates <see cref="IOnlyDequeue{T}"/> wrapper for the given <see cref="ConcurrentQueue{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the items in the queue.</typeparam>
+        /// <param name="queue">The queue to wrap.</param>
+        /// <returns>An <see cref="IOnlyDequeue{T}"/> wrapper for the queue.</returns>
+        /// <exception cref="ArgumentNullException">If <paramref name="queue"/> is <c>null</c>.</exception>
+        public static IOnlyDequeue<T> AsOnlyDequeue<T>(this ConcurrentQueue<T> queue)
+        {
+            ArgumentNullException.ThrowIfNull(queue);
+            return new ConcurrentOnlyDequeue<T>(queue);
+        }
+
+        /// <summary>
+        /// Creates <see cref="IOnlyEnqueue{T}"/> wrapper for the given <see cref="Queue{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the items in the queue.</typeparam>
+        /// <param name="queue">The queue to wrap.</param>
+        /// <returns>An <see cref="IOnlyEnqueue{T}"/> wrapper for the queue.</returns>
+        /// <exception cref="ArgumentNullException">If <paramref name="queue"/> is <c>null</c>.</exception>
+        public static IOnlyEnqueue<T> AsOnlyEnqueue<T>(this Queue<T> queue)
+        {
+            ArgumentNullException.ThrowIfNull(queue);
+            return new OnlyEnqueue<T>(queue);
+        }
+
+        /// <summary>
+        /// Creates <see cref="IOnlyEnqueue{T}"/> wrapper for the given <see cref="ConcurrentQueue{T}"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the items in the queue.</typeparam>
+        /// <param name="queue">The queue to wrap.</param>
+        /// <returns>An <see cref="IOnlyEnqueue{T}"/> wrapper for the queue.</returns>
+        /// <exception cref="ArgumentNullException">If <paramref name="queue"/> is <c>null</c>.</exception>
+        public static IOnlyEnqueue<T> AsOnlyEnqueue<T>(this ConcurrentQueue<T> queue)
+        {
+            ArgumentNullException.ThrowIfNull(queue);
+            return new ConcurrentOnlyEnqueue<T>(queue);
         }
 
         private static void ValidateTransfer<T>(Queue<T> source, ICollection<T> target)

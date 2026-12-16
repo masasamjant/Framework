@@ -1,68 +1,74 @@
-﻿using System.Text;
-
-namespace Masasamjant.ComponentModel
+﻿namespace Masasamjant.ComponentModel
 {
     [TestClass]
     public class TimerWorkerUnitTest : UnitTest
     {
         [TestMethod]
-        public void Test_TimerWorker_StartAndStop()
+        public async Task TimerWorker_InvokesRunUntilStopped()
         {
-            StringBuilder builder = new StringBuilder();
+            using var worker = new TestTimerWorker(TimeSpan.FromMilliseconds(10));
 
-            TimerWorker worker = new TestTimerWorker(TimeSpan.FromMilliseconds(20), builder);
-            Assert.IsFalse(worker.Started);
             worker.Start();
-            Assert.IsTrue(worker.Started);
-            Thread.Sleep(60);
-            worker.Stop();
-            Assert.IsFalse(worker.Started);
-            worker.Dispose();
 
-            string output = builder.ToString();
-            Assert.IsTrue(output.Contains("Run executed."));
-            Assert.IsTrue(output.Contains("Stopped execution due to cancellation."));
+            CancellationToken token = await worker.WaitForRunAsync();
+
+            Assert.IsTrue(worker.Started);
+            Assert.IsFalse(token.IsCancellationRequested);
+
+            worker.Stop();
+
+            await worker.WaitForStopAsync();
+
+            Assert.IsFalse(worker.Started);
+            Assert.IsTrue(worker.RunCount > 0);
         }
 
         [TestMethod]
-        public void Test_TimerWorker_StartAndDispose()
+        public void TimerWorker_RejectsNonPositiveInterval()
         {
-            StringBuilder builder = new StringBuilder();
-
-            TimerWorker worker = new TestTimerWorker(TimeSpan.FromMilliseconds(20), builder);
-            Assert.IsFalse(worker.Started);
-            worker.Start();
-            Assert.IsTrue(worker.Started);
-            Thread.Sleep(80);
-            worker.Dispose();
-            Assert.IsFalse(worker.Started);
-
-            Assert.ThrowsException<ObjectDisposedException>(() => worker.Start());
-
-            string output = builder.ToString();
-            Assert.IsTrue(output.Contains("Run executed."));
-            Assert.IsTrue(output.Contains("Stopped execution due to cancellation."));
+            Assert.ThrowsException<ArgumentOutOfRangeException>(() =>
+                new TestTimerWorker(TimeSpan.Zero));
         }
 
-        private class TestTimerWorker : TimerWorker
+        [TestMethod]
+        public void TimerWorker_DisposePreventsRestart()
         {
-            private readonly StringBuilder builder;
+            var worker = new TestTimerWorker(TimeSpan.FromMilliseconds(10));
 
-            public TestTimerWorker(TimeSpan executionInterval, StringBuilder builder) 
-                : base(executionInterval)
-            {
-                this.builder = builder;
-            }
-            
+            worker.Start();
+            worker.Dispose();
+
+            Assert.IsFalse(worker.Started);
+            Assert.ThrowsException<ObjectDisposedException>(() => worker.Start());
+        }
+
+        private sealed class TestTimerWorker(TimeSpan interval) : TimerWorker(interval)
+        {
+            private readonly TaskCompletionSource<CancellationToken> runSource =
+                new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            private readonly TaskCompletionSource stoppedSource =
+                new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            private long runCount;
+
+            public long RunCount => Interlocked.Read(ref runCount);
+
+            public Task<CancellationToken> WaitForRunAsync() =>
+                runSource.Task;
+
+            public Task WaitForStopAsync() =>
+                stoppedSource.Task.WaitAsync(TimeSpan.FromSeconds(2));
+
             protected override void Run(CancellationToken cancellationToken)
             {
-                while (!cancellationToken.IsCancellationRequested)
-                {
-                    if (builder.Length == 0)
-                        builder.AppendLine("Run executed.");
-                }
+                Interlocked.Increment(ref runCount);
+                runSource.TrySetResult(cancellationToken);
 
-                builder.AppendLine("Stopped execution due to cancellation.");
+                while (!cancellationToken.IsCancellationRequested)
+                    Thread.Yield();
+
+                stoppedSource.TrySetResult();
             }
         }
     }

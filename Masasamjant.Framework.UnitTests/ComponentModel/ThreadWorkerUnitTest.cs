@@ -1,72 +1,68 @@
-﻿using System.Diagnostics;
-using System.Text;
-
-namespace Masasamjant.ComponentModel
+﻿namespace Masasamjant.ComponentModel
 {
     [TestClass]
     public class ThreadWorkerUnitTest : UnitTest
     {
         [TestMethod]
-        public void Test_ThreadWorker_StartAndStop()
+        public async Task ThreadWorker_InvokesRunUntilStopped()
         {
-            StringBuilder builder = new StringBuilder();
+            using var worker = new TestThreadWorker("TestThreadWorker");
 
-            ThreadWorker worker = new TestThreadWorker("TestThreadWorker", builder);
-            Assert.IsFalse(worker.Started);
             worker.Start();
-            Thread.Sleep(10);
-            Assert.IsTrue(worker.Started);
-            worker.Stop();
-            Assert.IsFalse(worker.Started);
-            worker.Dispose();
 
-            string output = builder.ToString();
-            Assert.IsTrue(output.Contains("Working at"));
-            Assert.IsTrue(output.Contains("Stopped after"));
+            CancellationToken token = await worker.WaitForRunAsync();
+
+            Assert.IsTrue(worker.Started);
+            Assert.IsFalse(token.IsCancellationRequested);
+
+            worker.Stop();
+
+            await worker.WaitForStopAsync();
+
+            Assert.IsFalse(worker.Started);
+            Assert.IsTrue(worker.RunCount > 0);
         }
 
         [TestMethod]
-        public void Test_ThreadWorker_StartAndDispose()
+        public void ThreadWorker_DisposePreventsRestart()
         {
-            StringBuilder builder = new StringBuilder();
+            var worker = new TestThreadWorker("TestThreadWorker");
 
-            ThreadWorker worker = new TestThreadWorker("TestThreadWorker", builder);
-            Assert.IsFalse(worker.Started);
             worker.Start();
-            Thread.Sleep(10);
-            Assert.IsTrue(worker.Started);
             worker.Dispose();
+
             Assert.IsFalse(worker.Started);
-
             Assert.ThrowsException<ObjectDisposedException>(() => worker.Start());
-
-            string output = builder.ToString();
-            Assert.IsTrue(output.Contains("Working at"));
-            Assert.IsTrue(output.Contains("Stopped after"));
         }
 
-        private class TestThreadWorker : ThreadWorker
+        private sealed class TestThreadWorker(string? threadName) : ThreadWorker(threadName)
         {
-            private readonly StringBuilder builder;
+            private readonly TaskCompletionSource<CancellationToken> runSource =
+                new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-            public TestThreadWorker(string? threadName, StringBuilder builder) 
-                : base(threadName)
-            {
-                this.builder = builder;
-            }
+            private readonly TaskCompletionSource stoppedSource =
+                new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            private long runCount;
+
+            public long RunCount => Interlocked.Read(ref runCount);
+
+            public Task<CancellationToken> WaitForRunAsync() =>
+                runSource.Task;
+
+            public Task WaitForStopAsync() =>
+                stoppedSource.Task.WaitAsync(TimeSpan.FromSeconds(2));
 
             protected override void Run(CancellationToken cancellationToken)
             {
-                Stopwatch stopwatch = Stopwatch.StartNew();
+                Interlocked.Increment(ref runCount);
+                runSource.TrySetResult(cancellationToken);
 
                 while (!cancellationToken.IsCancellationRequested)
                 {
-                    if (builder.Length == 0)
-                        builder.AppendLine("Working at " + DateTime.Now.ToString("HH:mm:ss.fff"));
+                    Thread.Sleep(10);
                 }
-
-                stopwatch.Stop();
-                builder.AppendLine("Stopped after " + stopwatch.ElapsedMilliseconds + " ms");
+                stoppedSource.TrySetResult();
             }
         }
     }

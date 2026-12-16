@@ -373,5 +373,54 @@ namespace Masasamjant
             Assert.AreEqual("Line1", lines.First());
             Assert.AreEqual("Line2", lines.Last());
         }
+
+        [TestMethod]
+        public void Test_SplitQuotes()
+        {
+            string value = "cat,dog,mouse";
+            var result = StringHelper.SplitQuotes(value, ',');
+            Assert.IsTrue(result.Length == 3);
+            Assert.AreEqual("cat", result[0]);
+            Assert.AreEqual("dog", result[1]);
+            Assert.AreEqual("mouse", result[2]);
+
+            value = "\"car\",\"bus\",\"train\"";
+            result = StringHelper.SplitQuotes(value, ',');
+            Assert.IsTrue(result.Length == 3);
+            Assert.AreEqual("\"car\"", result[0]);
+            Assert.AreEqual("\"bus\"", result[1]);
+            Assert.AreEqual("\"train\"", result[2]);
+
+            value = "\"c,ar\",\"b,us\",\"t,rain\"";
+            result = StringHelper.SplitQuotes(value, ',');
+            Assert.IsTrue(result.Length == 3);
+            Assert.AreEqual("\"c,ar\"", result[0]);
+            Assert.AreEqual("\"b,us\"", result[1]);
+            Assert.AreEqual("\"t,rain\"", result[2]);
+
+            result = StringHelper.SplitQuotes(null, ',');
+            Assert.IsTrue(result.Length == 0);
+            
+            result = StringHelper.SplitQuotes("", ',');
+            Assert.IsTrue(result.Length == 0);
+
+            Assert.ThrowsException<ArgumentException>(() => StringHelper.SplitQuotes(null, '"'));
+        }
+
+        [TestMethod]
+        public void Test_Capitalize()
+        {
+            Assert.ThrowsException<ArgumentNullException>(() => StringHelper.Capitalize(null!));
+            Assert.AreEqual("", StringHelper.Capitalize(""));
+            Assert.AreEqual(" ", StringHelper.Capitalize(" "));
+            Assert.AreEqual("A", StringHelper.Capitalize("a"));
+            Assert.AreEqual("A", StringHelper.Capitalize("A"));
+            Assert.AreEqual("Abc", StringHelper.Capitalize("abc"));
+            Assert.AreEqual("Abc", StringHelper.Capitalize("Abc"));
+            Assert.AreEqual("Abc", StringHelper.Capitalize("aBc"));
+            Assert.AreEqual("Abc", StringHelper.Capitalize("abC"));
+            Assert.AreEqual("Abc", StringHelper.Capitalize("ABC"));
+            Assert.AreEqual("1bc", StringHelper.Capitalize("1bc"));
+        }
     }
 }

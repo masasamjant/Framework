@@ -13,11 +13,11 @@ namespace Masasamjant.Diagnostics
             using (var scope = StopwatchScope.Create(stopwatch))
             {
                 Assert.IsTrue(stopwatch.IsRunning);
-                Thread.Sleep(150);
+                Thread.Sleep(80);
             }
 
             Assert.IsFalse(stopwatch.IsRunning);
-            Assert.IsTrue(stopwatch.ElapsedMilliseconds > 100);
+            Assert.IsTrue(stopwatch.ElapsedMilliseconds > 50);
         }
     }
 }

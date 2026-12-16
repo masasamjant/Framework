@@ -102,6 +102,20 @@ namespace Masasamjant.Reflection
             return Expression.Lambda<Func<T, object?>>(memberExpression, parameterExpression);
         }
 
+        /// <summary>
+        /// Check if specified <see cref="PropertyInfo"/> represents static property.
+        /// </summary>
+        /// <param name="property">The property info.</param>
+        /// <returns><c>true</c> if the property is static; otherwise, <c>false</c>.</returns>
+        /// <exception cref="ArgumentNullException">If the property is <c>null</c>.</exception>
+        public static bool IsStatic(this PropertyInfo property)
+        {
+            ArgumentNullException.ThrowIfNull(property);
+            var getMethod = property.GetGetMethod(true);
+            var setMethod = property.GetSetMethod(true);
+            return (getMethod != null && getMethod.IsStatic) || (setMethod != null && setMethod.IsStatic);
+        }
+
         private static (ParameterExpression ParameterExpression, MemberExpression MemberExpression) GetPropertyMemberExpressions(PropertyInfo property)
         {
             var parameterExpression = Expression.Parameter(property.DeclaringType!, "x");

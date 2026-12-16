@@ -12,9 +12,12 @@ namespace Masasamjant.Collections.Adapters
         /// Initializes new instance of the <see cref="CollectionAdapter{T}"/> class
         /// </summary>
         /// <param name="source">The source <see cref="ICollection{T}"/>.</param>
+        /// <exception cref="ArgumentNullException">If <paramref name="source"/> is <c>null</c>.</exception>
         /// <exception cref="ArgumentException">If <paramref name="source"/> is <see cref="CollectionAdapter{T}"/>.</exception>
         protected CollectionAdapter(ICollection<T> source)
         {
+            ArgumentNullException.ThrowIfNull(source);
+
             if (source is CollectionAdapter<T>)
                 throw new ArgumentException("The collection adapter should not be adapted.", nameof(source));
             Source = source;

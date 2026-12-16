@@ -8,13 +8,14 @@ namespace Masasamjant.Plugins
         [TestMethod]
         public void Test_CreatePlugin()
         {
+            var runtimePluginFactory = new RuntimePluginFactory();
             var info = new PluginInfo(PluginAssemblyPath, PluginTypeName);
-            var plugin = RuntimePluginFactory.CreatePlugin(info);
+            var plugin = runtimePluginFactory.CreatePlugin(info);
             Assert.IsNotNull(plugin);
             Assert.IsInstanceOfType(plugin, typeof(IRuntimePlugin));
 
             info = PluginHelper.GetAssemblyPlugins(PluginAssemblyPath).First();
-            plugin = RuntimePluginFactory.CreatePlugin(info);
+            plugin = runtimePluginFactory.CreatePlugin(info);
             Assert.IsNotNull(plugin);
             Assert.IsInstanceOfType(plugin, typeof(IRuntimePlugin));
         }

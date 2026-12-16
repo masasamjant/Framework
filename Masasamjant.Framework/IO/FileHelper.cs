@@ -7,6 +7,8 @@ namespace Masasamjant.IO
     /// </summary>
     public static class FileHelper
     {
+        private const int AttemptDefaultTimeout = 50;
+
         /// <summary>
         /// Check if specified file is empty.
         /// </summary>
@@ -377,6 +379,48 @@ namespace Masasamjant.IO
             {
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Tries to delete file specified by path with specified timeout and attempts.
+        /// </summary>
+        /// <param name="filePath">The file path.</param>
+        /// <param name="timeout">The timeout between attempts If not specified, then default is 50 milliseconds.</param>
+        /// <param name="attempts">The count how many times tries to delete file.</param>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns><c>true</c> if file existed and was deleted; <c>false</c> otherwise.</returns>
+        public static bool TryDelete(string filePath, TimeSpan? timeout, int attempts, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(filePath) || attempts <= 0)
+                return false;
+
+            int attempt = 1;
+
+            while (attempt <= attempts && !cancellationToken.IsCancellationRequested)
+            {
+                try
+                {
+                    if (!File.Exists(filePath))
+                        return false;
+
+                    File.Delete(filePath);
+                    return true;
+                }
+                catch (Exception)
+                {
+                    attempt++;
+
+                    if (attempts > 1)
+                    {
+                        if (timeout.HasValue)
+                            Thread.Sleep(timeout.Value);
+                        else
+                            Thread.Sleep(AttemptDefaultTimeout);
+                    }
+                }
+            }
+
+            return false;
         }
 
         internal static long GetFileSize(long length, FileSizeUnit unit)

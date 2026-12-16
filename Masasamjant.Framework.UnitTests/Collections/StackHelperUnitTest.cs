@@ -1,5 +1,4 @@
-﻿using Microsoft.VisualStudio.TestPlatform.CommunicationUtilities;
-using System.ComponentModel.DataAnnotations;
+﻿using System.Collections.Concurrent;
 
 namespace Masasamjant.Collections
 {
@@ -13,6 +12,19 @@ namespace Masasamjant.Collections
             var items = new List<int>();
             var action = new Action<int>(items.Add);
             StackHelper.ForEachPop(s, action);
+            Assert.IsTrue(s.Count == 0);
+            CollectionAssert.AreEqual(new[] { 3, 2, 1 }, items);
+
+            var cs = new ConcurrentStack<int>([1, 2, 3]);
+            items.Clear();
+            StackHelper.ForEachPop(cs, action);
+            Assert.IsTrue(cs.Count == 0);
+            CollectionAssert.AreEqual(new[] { 3, 2, 1 }, items);
+
+            s = new Stack<int>([1, 2, 3]);
+            var op = new OnlyPop<int>(s);
+            items.Clear();
+            StackHelper.ForEachPop(op, action);
             Assert.IsTrue(s.Count == 0);
             CollectionAssert.AreEqual(new[] { 3, 2, 1 }, items);
         }

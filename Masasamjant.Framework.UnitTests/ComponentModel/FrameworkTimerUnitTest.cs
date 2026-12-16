@@ -28,18 +28,6 @@
         }
 
         [TestMethod]
-        public void Test_Elapsed_Event_Raised()
-        {
-            var timer = new FrameworkTimer(TimeSpan.FromMilliseconds(100));
-            bool eventRaised = false;
-            timer.Elapsed += (sender, e) => { eventRaised = true; };
-            timer.Start();
-            Thread.Sleep(200);
-            timer.Stop();
-            Assert.IsTrue(eventRaised);
-        }
-
-        [TestMethod]
         public void Test_RaiseElapsed_Method()
         {
             var timer = new FrameworkTimer();

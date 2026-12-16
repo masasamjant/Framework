@@ -5,7 +5,7 @@ namespace Masasamjant.Plugins.Runtime
     /// <summary>
     /// Factory class to create runtime plugins.
     /// </summary>
-    public static class RuntimePluginFactory
+    public sealed class RuntimePluginFactory : IRuntimePluginFactory
     {
         /// <summary>
         /// Creates instance of <see cref="IRuntimePlugin"/> implemeentation using specified plugin information.
@@ -18,7 +18,7 @@ namespace Masasamjant.Plugins.Runtime
         /// -or-
         /// If the plugin instance cannot be created.
         /// </exception>
-        public static IRuntimePlugin CreatePlugin(PluginInfo info)
+        public IRuntimePlugin CreatePlugin(PluginInfo info)
         {
             ArgumentNullException.ThrowIfNull(info);
             var context = new PluginLoadContext(info);

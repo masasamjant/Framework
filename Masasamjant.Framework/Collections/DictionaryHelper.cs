@@ -194,12 +194,7 @@ namespace Masasamjant.Collections
         public static IDictionary<TKey, TValue> Combine<TKey, TValue>(IEnumerable<IDictionary<TKey, TValue>> dictionaries, DuplicateBehavior duplicateBehavior = DuplicateBehavior.Ignore, int maxItemCount = int.MaxValue) where TKey : notnull
         {
             ArgumentNullException.ThrowIfNull(dictionaries);
-
-            if (!Enum.IsDefined(duplicateBehavior))
-                throw new ArgumentException("The value is not defined.", nameof(duplicateBehavior));
-
-            if (duplicateBehavior == DuplicateBehavior.Insert)
-                throw new NotSupportedException("The dictionary does not allow inserting duplicate keys.");
+            ValidateDuplicateBehavior(duplicateBehavior);
 
             if (maxItemCount < 1)
                 throw new ArgumentOutOfRangeException(nameof(maxItemCount), maxItemCount, "The value must be greater than 0.");
@@ -560,12 +555,7 @@ namespace Masasamjant.Collections
         public static IDictionary<T1, T2> FromTuples<T1, T2>(IEnumerable<Tuple<T1, T2>> tuples, DuplicateBehavior duplicateBehavior = DuplicateBehavior.Ignore) where T1 : notnull
         {
             ArgumentNullException.ThrowIfNull(tuples);
-
-            if (!Enum.IsDefined(duplicateBehavior))
-                throw new ArgumentException("The value is not defined.", nameof(duplicateBehavior));
-
-            if (duplicateBehavior == DuplicateBehavior.Insert)
-                throw new NotSupportedException("The dictionary does not allow inserting duplicate keys.");
+            ValidateDuplicateBehavior(duplicateBehavior);
 
             var dictionary = new Dictionary<T1, T2>();
 
@@ -581,6 +571,8 @@ namespace Masasamjant.Collections
 
             return dictionary;
         }
+
+
 
         /// <summary>
         /// Create enumerable of <see cref="Tuple{TKey, TValue}"/> from specified <see cref="IDictionary{TKey, TValue}"/>.
@@ -675,15 +667,10 @@ namespace Masasamjant.Collections
         /// <exception cref="NotSupportedException">If <paramref name="duplicateBehavior"/> is <see cref="DuplicateBehavior.Insert"/>.</exception>
         public static void Extract<TKey, TValue>(this IDictionary<TKey, TValue> source, IDictionary<TKey, TValue> destination, Func<TKey, bool> extractPredicate, DuplicateBehavior duplicateBehavior = DuplicateBehavior.Ignore) where TKey : notnull
         {
-            if (!Enum.IsDefined(duplicateBehavior))
-                throw new ArgumentException("The value is not defined.", nameof(duplicateBehavior));
-
-            if (duplicateBehavior == DuplicateBehavior.Insert)
-                throw new NotSupportedException("The dictionary does not allow inserting duplicate keys.");
-
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(destination);
             ArgumentNullException.ThrowIfNull(extractPredicate);
+            ValidateDuplicateBehavior(duplicateBehavior);
 
             if (ReferenceEquals(source, destination))
                 throw new ArgumentException("Destination dictionary cannot be same as source dictionary.", nameof(destination));
@@ -734,6 +721,15 @@ namespace Masasamjant.Collections
             Extract(source, destination, new Func<TKey, bool>(k => extractPredicate(k)), duplicateBehavior);
         }
 
+        /// <summary>
+        /// Extract items from specified <see cref="IDictionary{TKey, TValue}"/> where key match specified predicate.
+        /// </summary>
+        /// <typeparam name="TKey">The type of key.</typeparam>
+        /// <typeparam name="TValue">The type of value.</typeparam>
+        /// <param name="source">The source dictionary from which to extract items.</param>
+        /// <param name="extractPredicate">The predicate to determine which keys to extract.</param>
+        /// <param name="duplicateBehavior">The behavior to apply when duplicate keys are encountered.</param>
+        /// <returns>A <see cref="IDictionary{TKey, TValue}"/> containing the extracted items.</returns>
         public static IDictionary<TKey, TValue> Extract<TKey, TValue>(this IDictionary<TKey, TValue> source, Func<TKey, bool> extractPredicate, DuplicateBehavior duplicateBehavior = DuplicateBehavior.Ignore) where TKey : notnull
         {
             var destination = new Dictionary<TKey, TValue>();
@@ -741,11 +737,82 @@ namespace Masasamjant.Collections
             return destination;
         }
 
+        /// <summary>
+        /// Extract items from specified <see cref="IDictionary{TKey, TValue}"/> where key match specified predicate.
+        /// </summary>
+        /// <typeparam name="TKey">The type of key.</typeparam>
+        /// <typeparam name="TValue">The type of value.</typeparam>
+        /// <param name="source">The source dictionary from which to extract items.</param>
+        /// <param name="extractPredicate">The predicate to determine which keys to extract.</param>
+        /// <param name="duplicateBehavior">The behavior to apply when duplicate keys are encountered.</param>
+        /// <returns>A <see cref="IDictionary{TKey, TValue}"/> containing the extracted items.</returns>
         public static IDictionary<TKey, TValue> Extract<TKey, TValue>(this IDictionary<TKey, TValue> source, Predicate<TKey> extractPredicate, DuplicateBehavior duplicateBehavior = DuplicateBehavior.Ignore) where TKey : notnull
         {
             var destination = new Dictionary<TKey, TValue>();
             Extract(source, destination, extractPredicate, duplicateBehavior);
             return destination;
+        }
+
+        /// <summary>
+        /// Converts an <see cref="IEnumerable{TSource}"/> to a <see cref="Dictionary{TKey, TValue}"/> according to specified key selector and value selector functions ignoring possible duplicate keys.
+        /// </summary>
+        /// <typeparam name="TSource">The type of source element.</typeparam>
+        /// <typeparam name="TKey">The type of key.</typeparam>
+        /// <typeparam name="TValue">The type of value.</typeparam>
+        /// <param name="source">The source enumerable.</param>
+        /// <param name="keySelector">The function to select the key for each element.</param>
+        /// <param name="valueSelector">The function to select the value for each key.</param>
+        /// <param name="ignoreDuplicates"><c>true</c> to ignore duplicate keys; otherwise, <c>false</c>.</param>
+        /// <returns>A dictionary containing the keys and values from the source sequence.</returns>
+        public static Dictionary<TKey, TValue> ToDictionary<TSource, TKey, TValue>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TValue> valueSelector, bool ignoreDuplicates) where TKey : notnull
+            => source.ToDictionary(keySelector, valueSelector, ignoreDuplicates ? DuplicateBehavior.Ignore : DuplicateBehavior.Error);
+
+        /// <summary>
+        /// Converts an <see cref="IEnumerable{TSource}"/> to a <see cref="Dictionary{TKey, TValue}"/> according to specified key selector and value selector functions 
+        /// handling possible duplicate keys according to specified <paramref name="duplicateBehavior"/>.
+        /// </summary>
+        /// <typeparam name="TSource">The type of source element.</typeparam>
+        /// <typeparam name="TKey">The type of key.</typeparam>
+        /// <typeparam name="TValue">The type of value.</typeparam>
+        /// <param name="source">The source enumerable.</param>
+        /// <param name="keySelector">The function to select the key for each element.</param>
+        /// <param name="valueSelector">The function to select the value for each key.</param>
+        /// <param name="duplicateBehavior">The behavior how possible duplicate key is handled.</param>
+        /// <returns>A dictionary containing the keys and values from the source sequence.</returns>
+        /// <exception cref="ArgumentNullException">If <paramref name="source"/>, <paramref name="keySelector"/>, or <paramref name="valueSelector"/> is <c>null</c>.</exception>
+        /// <exception cref="ArgumentException">If value of <paramref name="duplicateBehavior"/> is not defined.</exception>
+        /// <exception cref="DuplicateKeyException{TKey}">If the source contains duplicate keys and <paramref name="duplicateBehavior"/> is <see cref="DuplicateBehavior.Error"/>.</exception>
+        /// <exception cref="NotSupportedException">If <paramref name="duplicateBehavior"/> is <see cref="DuplicateBehavior.Insert"/>.</exception>
+        public static Dictionary<TKey, TValue> ToDictionary<TSource, TKey, TValue>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TValue> valueSelector, DuplicateBehavior duplicateBehavior) where TKey : notnull
+        {
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(keySelector);
+            ArgumentNullException.ThrowIfNull(valueSelector);
+            ValidateDuplicateBehavior(duplicateBehavior);
+
+            var dictionary = new Dictionary<TKey, TValue>();
+
+            foreach (var item in source)
+            {
+                var key = keySelector(item);
+                var value = valueSelector(item);
+
+                if (!dictionary.TryAdd(key, value))
+                {
+                    switch (duplicateBehavior)
+                    {
+                        case DuplicateBehavior.Replace:
+                            dictionary[key] = value;
+                            break;
+                        case DuplicateBehavior.Error:
+                            throw new DuplicateKeyException<TKey>(key, $"The source contains duplicate item '{key}' that would generated duplicate key.");
+                        default:
+                            continue;
+                    }
+                }
+            }
+
+            return dictionary;
         }
 
         private static void AddDuplicate<TKey, TValue>(IDictionary<TKey, TValue> dictionary, TKey key, TValue value, DuplicateBehavior duplicateBehavior, string duplicateErrorMessage) where TKey : notnull
@@ -760,6 +827,15 @@ namespace Masasamjant.Collections
                 default:
                     break;
             }
+        }
+
+        private static void ValidateDuplicateBehavior(DuplicateBehavior duplicateBehavior)
+        {
+            if (!Enum.IsDefined(duplicateBehavior))
+                throw new ArgumentException("The value is not defined.", nameof(duplicateBehavior));
+
+            if (duplicateBehavior == DuplicateBehavior.Insert)
+                throw new NotSupportedException("The dictionary does not allow inserting duplicate keys.");
         }
     }
 }

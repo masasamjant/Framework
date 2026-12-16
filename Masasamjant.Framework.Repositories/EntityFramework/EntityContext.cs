@@ -1,5 +1,4 @@
-﻿using Masasamjant.ComponentModel;
-using Masasamjant.Modeling.Abstractions;
+﻿using Masasamjant.Modeling.Abstractions;
 using Masasamjant.Repositories.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -10,7 +9,7 @@ namespace Masasamjant.Repositories.EntityFramework
     /// <summary>
     /// Represents abstract repository context using Entity Framework.
     /// </summary>
-    public abstract class EntityContext : DbContext, IWork
+    public abstract class EntityContext : DbContext, IEntityContext
     {
         /// <summary>
         /// Initializes new instance of the <see cref="EntityRepositoryContext"/> class.
@@ -45,7 +44,7 @@ namespace Masasamjant.Repositories.EntityFramework
         /// <param name="entity">The instance to add.</param>
         /// <returns>A added <typeparamref name="TEntity"/> instance.</returns>
         /// <exception cref="RepositoryException">If adding <paramref name="entity"/> fails.</exception>
-        public async Task<TEntity> AddEntityAsync<TEntity>(TEntity entity) where TEntity : class
+        public virtual async Task<TEntity> AddEntityAsync<TEntity>(TEntity entity) where TEntity : class
         {
             try
             {
@@ -63,7 +62,7 @@ namespace Masasamjant.Repositories.EntityFramework
         /// </summary>
         /// <typeparam name="TEntity">The type of the entities to query.</typeparam>
         /// <returns>A query of <typeparamref name="TEntity"/>.</returns>
-        public IQueryable<TEntity> Query<TEntity>() where TEntity : class
+        public virtual IQueryable<TEntity> Query<TEntity>() where TEntity : class
         {
             return Set<TEntity>();
         }
@@ -75,7 +74,7 @@ namespace Masasamjant.Repositories.EntityFramework
         /// <param name="entity">The instance to remove.</param>
         /// <returns>A removed <typeparamref name="TEntity"/> instance.</returns>
         /// <exception cref="RepositoryException">If removing <paramref name="entity"/> fails.</exception>
-        public Task<TEntity> RemoveEntityAsync<TEntity>(TEntity entity) where TEntity : class
+        public virtual Task<TEntity> RemoveEntityAsync<TEntity>(TEntity entity) where TEntity : class
         {
             try
             {
@@ -95,7 +94,7 @@ namespace Masasamjant.Repositories.EntityFramework
         /// <param name="entity">The instance to update.</param>
         /// <returns>A updated <typeparamref name="TEntity"/> instance.</returns>
         /// <exception cref="RepositoryException">If updating <paramref name="entity"/> fails.</exception>
-        public Task<TEntity> UpdateEntityAsync<TEntity>(TEntity entity) where TEntity : class
+        public virtual Task<TEntity> UpdateEntityAsync<TEntity>(TEntity entity) where TEntity : class
         {
             try
             {
@@ -118,7 +117,7 @@ namespace Masasamjant.Repositories.EntityFramework
         /// <returns>A task representing save.</returns>
         /// <exception cref="RepositoryConcurrencyException">If concurrent update occurs.</exception>
         /// <exception cref="RepositoryException">If saving fails.</exception>
-        public async Task SaveAsync(CancellationToken cancellationToken = default)
+        public virtual async Task SaveAsync(CancellationToken cancellationToken = default)
         {
             try
             {
@@ -136,6 +135,21 @@ namespace Masasamjant.Repositories.EntityFramework
                 else
                     throw new RepositoryException("Saving work failed. See inner exception for details.", exception);
             }
+        }
+
+        /// <summary>
+        /// Finds <typeparamref name="TEntity"/> entity with specified identifier.
+        /// </summary>
+        /// <typeparam name="TEntity">The type of the entity.</typeparam>
+        /// <typeparam name="TIdentifier">The type of the entity identifier.</typeparam>
+        /// <param name="identifier">The entity identifier.</param>
+        /// <returns>A found <typeparamref name="TEntity"/> or <c>null</c>.</returns>
+        public virtual async Task<TEntity?> FindAsync<TEntity, TIdentifier>(TIdentifier identifier)
+            where TEntity : class
+            where TIdentifier : IEquatable<TIdentifier>
+        {
+            ArgumentNullException.ThrowIfNull(identifier);
+            return await Set<TEntity>().FindAsync(identifier);
         }
 
         private void CheckChangeHandlers()

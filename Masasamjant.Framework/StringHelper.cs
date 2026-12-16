@@ -647,6 +647,70 @@ namespace Masasamjant
             return new CharSpanSegmentEnumerator(value.AsSpan(), separator);
         }
 
+        /// <summary>
+        /// Split string with quotes using specified separator character so that separator inside quotes is ignored.
+        /// </summary>
+        /// <param name="text">The string to split.</param>
+        /// <param name="separator">The separator character.</param>
+        /// <returns>An array of strings split by the specified separator, ignoring separators inside quotes.</returns>
+        /// <exception cref="ArgumentException">If <paramref name="separator"/> is quote.</exception>
+        public static string[] SplitQuotes(this string? text, char separator)
+        { 
+            if (separator == '"')
+                throw new ArgumentException("Separator cannot be a quote character.", nameof(separator));
+
+            if (string.IsNullOrEmpty(text) || !text.Contains(separator))
+                return [];
+
+            var parts = new List<string>();
+            var sb = new StringBuilder();
+            bool quote = false;
+
+            foreach (var c in text)
+            {
+                if (c == '"')
+                {
+                    sb.Append(c);
+                    quote = !quote;
+                    continue;
+                }
+
+                if (!quote && c == separator)
+                {
+                    parts.Add(sb.ToString());
+                    sb.Clear();
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
+
+            if (sb.Length > 0)
+                parts.Add(sb.ToString());
+
+            return parts.ToArray();
+        }
+
+        /// <summary>
+        /// Capitalize string value so that first character is upper-case and rest are lower-case.
+        /// </summary>
+        /// <param name="value">The value to capitalize.</param>
+        /// <returns>The capitalized string.</returns>
+        /// <exception cref="ArgumentNullException">If <paramref name="value"/> is <c>null</c>.</exception>
+        public static string Capitalize(this string value)
+        {
+            ArgumentNullException.ThrowIfNull(value);
+
+            if (string.IsNullOrWhiteSpace(value))
+                return value;
+
+            if (value.Length == 1)
+                return value.ToUpper();
+
+            return char.ToUpper(value[0]) + value.Substring(1).ToLowerInvariant();
+        }
+
         private static string Substring(string? value, int length, bool fromLeft)
         {
             if (value == null || value.Length == 0 || length <= 0)

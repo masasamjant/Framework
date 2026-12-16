@@ -156,12 +156,17 @@ namespace Masasamjant.ComponentModel
         {
             if (Interlocked.CompareExchange(ref disposed, 1L, 0L) == 0L)
             {
-                if (Enabled)
+                var timer = internalTimer;
+                
+                if (timer is not null)
                 {
-                    internalTimer.Stop();
-                }
+                    if (timer.Enabled)
+                    {
+                        timer.Stop();
+                    }
 
-                internalTimer.Dispose();
+                    timer.Dispose();
+                }
             }
         }
 
