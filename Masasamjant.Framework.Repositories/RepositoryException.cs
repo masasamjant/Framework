@@ -20,6 +20,11 @@
         /// <param name="innerException">The inner exception or <c>null</c>.</param>
         public RepositoryException(string message, Exception? innerException)
             : base(message, innerException) 
-        { } 
+        { }
+
+        /// <summary>
+        /// Gets the entities associated with exception.
+        /// </summary>
+        public IReadOnlyCollection<object> Entities { get; internal protected set; } = new List<object>().AsReadOnly();
     }
 }

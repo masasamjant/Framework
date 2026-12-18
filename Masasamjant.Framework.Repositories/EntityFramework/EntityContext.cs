@@ -53,7 +53,10 @@ namespace Masasamjant.Repositories.EntityFramework
             }
             catch (Exception exception)
             {
-                throw new RepositoryException("Adding specified entity failed. See inner exception for details.", exception);
+                throw new RepositoryException("Adding specified entity failed. See inner exception for details.", exception)
+                {
+                    Entities = new List<object> { entity }.AsReadOnly()
+                };
             }
         }
 
@@ -83,7 +86,10 @@ namespace Masasamjant.Repositories.EntityFramework
             }
             catch (Exception exception)
             {
-                throw new RepositoryException("Delete with specified entity failed. See inner exception for details.", exception);
+                throw new RepositoryException("Delete with specified entity failed. See inner exception for details.", exception)
+                {
+                    Entities = new List<object> { entity }.AsReadOnly()
+                };
             }
         }
 
@@ -106,7 +112,10 @@ namespace Masasamjant.Repositories.EntityFramework
             }
             catch (Exception exception)
             {
-                throw new RepositoryException("Updating with specified entity failed. See inner exception for details.", exception);
+                throw new RepositoryException("Updating with specified entity failed. See inner exception for details.", exception)
+                {
+                    Entities = new List<object> { entity }.AsReadOnly()
+                };
             }
         }
 
@@ -126,11 +135,18 @@ namespace Masasamjant.Repositories.EntityFramework
             }
             catch (DbUpdateConcurrencyException exception)
             {
-                throw new RepositoryConcurrencyException("Concurrent update occurred. See inner exception for details.", exception);
+                throw new RepositoryConcurrencyException("Concurrent update occurred. See inner exception for details.", exception)
+                {
+                    Entities = exception.Entries.Select(x => x.Entity).ToList().AsReadOnly()
+                };
+            }
+            catch (DbUpdateException exception)
+            {
+                throw HandleDbUpdateException(exception);
             }
             catch (Exception exception)
             {
-                if (exception is RepositoryConcurrencyException)
+                if (exception is RepositoryException)
                     throw;
                 else
                     throw new RepositoryException("Saving work failed. See inner exception for details.", exception);
@@ -150,6 +166,19 @@ namespace Masasamjant.Repositories.EntityFramework
         {
             ArgumentNullException.ThrowIfNull(identifier);
             return await Set<TEntity>().FindAsync(identifier);
+        }
+
+        /// <summary>
+        /// Handles <see cref="DbUpdateException"/> and returns a <see cref="RepositoryException"/> representing the handled exception.
+        /// </summary>
+        /// <param name="exception">The exception to handle.</param>
+        /// <returns>A <see cref="RepositoryException"/> representing the handled exception.</returns>
+        protected virtual RepositoryException HandleDbUpdateException(DbUpdateException exception)
+        {
+            return new RepositoryException("An error occurred while updating the database.", exception)
+            {
+                Entities = exception.Entries.Select(x => x.Entity).ToList().AsReadOnly()
+            };
         }
 
         private void CheckChangeHandlers()

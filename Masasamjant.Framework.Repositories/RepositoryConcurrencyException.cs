@@ -3,7 +3,7 @@
     /// <summary>
     /// Represents exception thrown by repository when concurrent save occurs.
     /// </summary>
-    public class RepositoryConcurrencyException : RepositoryException
+    public sealed class RepositoryConcurrencyException : RepositoryException
     {
         /// <summary>
         /// Initializes new instance of the <see cref="RepositoryException"/> class.
@@ -20,6 +20,6 @@
         /// <param name="innerException">The inner exception or <c>null</c>.</param>
         public RepositoryConcurrencyException(string message, Exception? innerException)
             : base(message, innerException)
-        { }
+        { }     
     }
 }
